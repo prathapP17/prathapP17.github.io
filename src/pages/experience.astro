@@ -1,0 +1,57 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+const items = (await getCollection('experience')).sort((a, b) => a.data.order - b.data.order);
+const rendered = await Promise.all(items.map(async (e) => ({ e, Content: (await render(e)).Content })));
+---
+
+<Base title="Experience" description="Freelance analytics in Melbourne, client relations at Four Pillars (Sukhino), and influencer marketing at Grustle.">
+  <header class="page-head">
+    <p class="eyebrow">Experience</p>
+    <h1>Where I’ve worked</h1>
+  </header>
+
+  <ol class="timeline">
+    {
+      rendered.map(({ e, Content }) => (
+        <li class="entry reveal">
+          <div class="meta">
+            <p class="period">{e.data.period}</p>
+            {e.data.context && <span class="chip">{e.data.context}</span>}
+          </div>
+          <div class="body">
+            <h2>{e.data.role}</h2>
+            <p class="org">
+              {e.data.org} · {e.data.location}
+            </p>
+            <div class="prose">
+              <Content />
+            </div>
+            {e.data.skills.length > 0 && (
+              <ul class="chips">
+                {e.data.skills.map((s) => (
+                  <li class="chip">{s}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</Base>
+
+<style>
+  .timeline { list-style: none; padding: 0; margin: 1rem 0 0; }
+  .entry {
+    display: grid; grid-template-columns: 12rem 1fr; gap: 2rem;
+    padding: 2.25rem 0; border-top: 1px solid var(--rule); margin: 0;
+  }
+  .period { font-weight: 600; margin: 0 0 0.5rem; }
+  .body h2 { margin-top: 0; font-size: 1.45rem; }
+  .org { color: var(--text-soft); margin-top: -0.3rem; }
+  @media (max-width: 760px) {
+    .entry { grid-template-columns: 1fr; gap: 0.5rem; }
+  }
+</style>

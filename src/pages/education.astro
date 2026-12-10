@@ -1,0 +1,82 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { certifications } from '../data/site';
+
+const edu = (await getCollection('education')).sort((a, b) => a.data.order - b.data.order);
+const lead = (await getCollection('leadership')).sort((a, b) => a.data.order - b.data.order);
+const eduR = await Promise.all(edu.map(async (e) => ({ e, Content: (await render(e)).Content })));
+const leadR = await Promise.all(lead.map(async (e) => ({ e, Content: (await render(e)).Content })));
+---
+
+<Base title="Education" description="MBA from RMIT University and electrical engineering degree from SKCET, plus certifications, leadership and community work.">
+  <header class="page-head">
+    <p class="eyebrow">Education</p>
+    <h1>Education and leadership</h1>
+  </header>
+
+  <section aria-labelledby="deg-h">
+    <h2 id="deg-h" class="section-h">Degrees</h2>
+    {
+      eduR.map(({ e, Content }) => (
+        <article class="item reveal">
+          <div class="meta">
+            <p class="period">{e.data.period}</p>
+            {e.data.status && <span class="chip">{e.data.status}</span>}
+          </div>
+          <div class="prose">
+            <h3>{e.data.degree}</h3>
+            <p class="org">
+              {e.data.school} · {e.data.location}
+            </p>
+            <Content />
+          </div>
+        </article>
+      ))
+    }
+  </section>
+
+  <section aria-labelledby="cert-h">
+    <h2 id="cert-h" class="section-h">Certifications</h2>
+    <ul class="certs">
+      {
+        certifications.map((c) => (
+          <li>
+            <strong>{c.name}</strong> <span class="muted">· {c.issuer}</span>
+            {c.status !== 'Completed' && <span class="chip">{c.status}</span>}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="lead-h">
+    <h2 id="lead-h" class="section-h">Leadership and community</h2>
+    <div class="grid grid-2">
+      {
+        leadR.map(({ e, Content }) => (
+          <article class="card reveal">
+            <p class="eyebrow">{e.data.org}</p>
+            <h3>{e.data.title}</h3>
+            {e.data.period && <p class="muted small">{e.data.period}</p>}
+            <Content />
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .section-h { font-size: 1.15rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-soft); margin: 3rem 0 0.5rem; }
+  .item { display: grid; grid-template-columns: 12rem 1fr; gap: 2rem; padding: 2rem 0; border-top: 1px solid var(--rule); }
+  .item h3 { margin-top: 0; font-size: 1.4rem; }
+  .period { font-weight: 600; margin: 0 0 0.5rem; }
+  .org { color: var(--text-soft); margin-top: -0.3rem; }
+  .certs { list-style: none; padding: 0; }
+  .certs li { padding: 0.7rem 0; border-top: 1px solid var(--rule); margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+  .card h3 { margin-top: 0; }
+  .card :global(p:last-child) { margin-bottom: 0; }
+  .small { font-size: 0.88rem; margin-top: -0.3rem; }
+  @media (max-width: 760px) { .item { grid-template-columns: 1fr; gap: 0.5rem; } }
+</style>

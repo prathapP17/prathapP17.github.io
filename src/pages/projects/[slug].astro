@@ -1,0 +1,96 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const cases = (await getCollection('projects'))
+    .filter((p) => p.data.kind === 'case-study')
+    .sort((a, b) => a.data.order - b.data.order);
+  return cases.map((p, i) => ({
+    params: { slug: p.id },
+    props: { project: p, next: cases[(i + 1) % cases.length] },
+  }));
+}
+
+const { project, next } = Astro.props;
+const { Content } = await render(project);
+const d = project.data;
+---
+
+<Base title={d.title} description={d.summary}>
+  <article>
+    <header class="page-head">
+      <p><a href="/projects/">← All projects</a></p>
+      <p class="eyebrow">Case study</p>
+      <h1>{d.title}</h1>
+      <p class="lead">{d.summary}</p>
+      <ul class="chips">
+        {d.tags.map((t) => <li class="chip">{t}</li>)}
+      </ul>
+    </header>
+
+    <div class="layout">
+      <div class="prose">
+        {d.cover && <Image src={d.cover} alt={d.coverAlt ?? ''} class="cover" widths={[640, 960, 1280]} sizes="(max-width: 900px) 100vw, 680px" />}
+        <Content />
+      </div>
+      <aside class="glance" aria-label="At a glance">
+        <h2>At a glance</h2>
+        <dl>
+          {
+            d.glance.map((g) => (
+              <div>
+                <dt>{g.label}</dt>
+                <dd>{g.value}</dd>
+              </div>
+            ))
+          }
+          {
+            d.builtWith.length > 0 && (
+              <div>
+                <dt>Built with</dt>
+                <dd>{d.builtWith.join(', ')}</dd>
+              </div>
+            )
+          }
+        </dl>
+        {d.github && <a class="btn" href={d.github}>View on GitHub</a>}
+        {d.availability && <p class="muted small">{d.availability}</p>}
+      </aside>
+    </div>
+
+    {
+      next && next.id !== project.id && (
+        <nav class="next" aria-label="Next case study">
+          <a href={`/projects/${next.id}/`}>
+            Next case study: {next.data.title} <span aria-hidden="true">→</span>
+          </a>
+        </nav>
+      )
+    }
+  </article>
+</Base>
+
+<style>
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; gap: 3rem; align-items: start; }
+  .prose :global(h2) { font-size: 1.4rem; margin-top: 2rem; }
+  .prose :global(h2:first-child) { margin-top: 0.5rem; }
+  .prose :global(img) { border-radius: var(--radius); border: 1px solid var(--rule); margin: 1.5rem 0; }
+  .cover { border-radius: var(--radius); border: 1px solid var(--rule); margin-bottom: 2rem; }
+  .glance {
+    position: sticky; top: 5.5rem; padding: 1.5rem; border-radius: var(--radius);
+    background: var(--bg-soft); border: 1px solid var(--rule);
+  }
+  .glance h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 1rem; color: var(--text-soft); }
+  dl { margin: 0 0 1.25rem; }
+  dl div { padding: 0.55rem 0; border-top: 1px solid var(--rule); }
+  dt { font-size: 0.82rem; color: var(--text-soft); }
+  dd { margin: 0; font-weight: 600; }
+  .small { font-size: 0.85rem; margin: 0.8rem 0 0; }
+  .next { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--rule); font-weight: 600; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .glance { position: static; order: -1; }
+  }
+</style>

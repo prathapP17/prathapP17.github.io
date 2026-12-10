@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+---
+
+<Base title="Contact" description="Get in touch with Prathap Prakash about sustainability, strategy, operations or analytics roles.">
+  <header class="page-head">
+    <p class="eyebrow">Contact</p>
+    <h1>Let’s talk.</h1>
+    <p class="lead">
+      I’m looking for roles in sustainability consulting, strategy and transformation, and operations. I’m also open to
+      the occasional freelance analytics project.
+    </p>
+  </header>
+
+  <ul class="contact">
+    <li>
+      <span class="label">Email</span>
+      <a href={`mailto:${site.email}`}>{site.email}</a>
+    </li>
+    <li>
+      <span class="label">GitHub</span>
+      <a href={site.github} rel="me">github.com/prathapP17</a>
+    </li>
+    <li>
+      <span class="label">Resume</span>
+      <a href={site.resume}>Download PDF</a>
+    </li>
+  </ul>
+  <p class="muted">{site.location}.</p>
+</Base>
+
+<style>
+  .contact { list-style: none; padding: 0; margin: 1rem 0 2rem; max-width: 40rem; }
+  .contact li { display: grid; grid-template-columns: 7rem 1fr; padding: 1.1rem 0; border-top: 1px solid var(--rule); margin: 0; font-size: 1.15rem; }
+  .contact li:last-child { border-bottom: 1px solid var(--rule); }
+  .label { color: var(--text-soft); font-size: 0.95rem; padding-top: 0.15rem; }
+  .contact a { font-weight: 600; word-break: break-word; }
+</style>

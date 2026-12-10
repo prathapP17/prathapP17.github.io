@@ -1,0 +1,120 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import photo from '../assets/prathap.jpg';
+import { site, proofTiles } from '../data/site';
+
+const featured = (await getCollection('projects')).find((p) => p.data.featured);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  url: site.url,
+  email: `mailto:${site.email}`,
+  jobTitle: 'Sustainability, strategy and data',
+  description: site.description,
+  alumniOf: [
+    { '@type': 'CollegeOrUniversity', name: 'RMIT University' },
+    { '@type': 'CollegeOrUniversity', name: 'Sri Krishna College of Engineering and Technology' },
+  ],
+  knowsAbout: ['Sustainability', 'ESG', 'Business analytics', 'Power BI', 'Strategy', 'Operations'],
+  sameAs: [site.github],
+};
+---
+
+<Base jsonLd={jsonLd}>
+  <section class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">{site.name}</p>
+      <h1>{site.headline}</h1>
+      <p class="lead">{site.subline}</p>
+      <div class="actions">
+        <a class="btn primary" href="/projects/">See my work</a>
+        <a class="btn" href="/contact/">Get in touch</a>
+      </div>
+    </div>
+    <Image
+      class="portrait"
+      src={photo}
+      alt="Portrait of Prathap Prakash"
+      widths={[280, 420, 560]}
+      sizes="(max-width: 760px) 150px, 280px"
+      loading="eager"
+      fetchpriority="high"
+    />
+  </section>
+
+  <section aria-labelledby="proof-h">
+    <h2 id="proof-h" class="visually-hidden">Highlights</h2>
+    <div class="grid grid-3">
+      {
+        proofTiles.map((t) => (
+          <a class="card reveal tile" href={t.href}>
+            <h3>{t.title}</h3>
+            <p class="muted">{t.text}</p>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  {
+    featured && (
+      <section class="featured reveal" aria-labelledby="featured-h">
+        <p class="eyebrow">Featured case study</p>
+        <h2 id="featured-h">{featured.data.title}</h2>
+        <p class="lead">{featured.data.summary}</p>
+        <ul class="stats">
+          {featured.data.glance
+            .filter((g) => g.label !== 'Role')
+            .map((g) => (
+              <li>
+                <span class="stat-v">{g.value}</span>
+                <span class="stat-l">{g.label}</span>
+              </li>
+            ))}
+        </ul>
+        <a class="btn" href={`/projects/${featured.id}/`}>
+          Read the case study <span aria-hidden="true">→</span>
+        </a>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .hero {
+    display: grid; grid-template-columns: 1fr auto; gap: 3rem; align-items: center;
+    padding: 5rem 0 3.5rem;
+  }
+  .hero h1 { max-width: 18ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+  .portrait {
+    width: 280px; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 30%;
+    border-radius: 18px; box-shadow: 0 0 0 6px var(--accent-tint);
+  }
+  .tile h3 { margin-top: 0; }
+  .tile p { margin: 0; font-size: 0.97rem; }
+  .featured {
+    margin-top: 4rem; padding: 2.5rem; border-radius: var(--radius);
+    background: var(--bg-soft); border: 1px solid var(--rule);
+  }
+  .featured h2 { margin-top: 0; }
+  .stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 1rem;
+    list-style: none; padding: 0; margin: 1.5rem 0 2rem;
+  }
+  .stats li { margin: 0; border-left: 3px solid var(--accent-fill); padding-left: 0.8rem; }
+  .stat-v { display: block; font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; }
+  .stat-l { font-size: 0.88rem; color: var(--text-soft); }
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; padding-top: 3rem; gap: 2rem; }
+    .portrait { width: 150px; order: -1; }
+    .featured { padding: 1.5rem; }
+  }
+</style>

@@ -1,0 +1,112 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const cases = all.filter((p) => p.data.kind === 'case-study');
+const cards = all.filter((p) => p.data.kind === 'card');
+const filters = ['All', 'Sustainability', 'Analytics', 'Tools'];
+---
+
+<Base title="Projects" description="Case studies and projects in sustainability, analytics and tools by Prathap Prakash.">
+  <header class="page-head">
+    <p class="eyebrow">Projects</p>
+    <h1>What I’ve built and studied</h1>
+  </header>
+
+  <div class="filters" role="group" aria-label="Filter projects" hidden>
+    {
+      filters.map((f, i) => (
+        <button type="button" class="filter" data-filter={f} aria-pressed={i === 0 ? 'true' : 'false'}>
+          {f}
+        </button>
+      ))
+    }
+  </div>
+  <p class="visually-hidden" aria-live="polite" id="filter-status"></p>
+
+  <h2 class="section-h">Case studies</h2>
+  <div class="grid grid-2">
+    {
+      cases.map((p) => (
+        <a class="card case reveal" href={`/projects/${p.id}/`} data-tags={p.data.tags.join(',')}>
+          {p.data.cover && (
+            <Image src={p.data.cover} alt="" class="thumb" widths={[480, 720, 960]} sizes="(max-width: 760px) 100vw, 560px" />
+          )}
+          <p class="eyebrow">Case study</p>
+          <h3>{p.data.title}</h3>
+          <p class="muted">{p.data.summary}</p>
+          <ul class="chips">
+            {p.data.tags.map((t) => (
+              <li class="chip">{t}</li>
+            ))}
+          </ul>
+          <span class="more">
+            Read the case study <span aria-hidden="true">→</span>
+          </span>
+        </a>
+      ))
+    }
+  </div>
+
+  <h2 class="section-h">More projects</h2>
+  <div class="grid grid-3">
+    {
+      cards.map((p) => (
+        <article class="card reveal" data-tags={p.data.tags.join(',')}>
+          {p.data.context && <p class="eyebrow">{p.data.context}</p>}
+          <h3>{p.data.title}</h3>
+          <p class="muted">{p.data.summary}</p>
+          <ul class="chips">
+            {p.data.tags.map((t) => (
+              <li class="chip">{t}</li>
+            ))}
+            {p.data.sharing && <li class="chip neutral">{p.data.sharing}</li>}
+          </ul>
+        </article>
+      ))
+    }
+  </div>
+</Base>
+
+<script is:inline>
+  (function () {
+    var bar = document.querySelector('.filters');
+    if (!bar) return;
+    bar.hidden = false;
+    var btns = bar.querySelectorAll('.filter');
+    var items = document.querySelectorAll('[data-tags]');
+    var status = document.getElementById('filter-status');
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var f = b.dataset.filter, n = 0;
+        btns.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        items.forEach(function (el) {
+          var show = f === 'All' || el.dataset.tags.split(',').indexOf(f) > -1;
+          el.hidden = !show; if (show) { n++; el.classList.add('is-visible'); }
+        });
+        if (status) status.textContent = n + ' projects shown';
+      });
+    });
+  })();
+</script>
+
+<style>
+  .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+  .filter {
+    font: inherit; font-size: 0.92rem; font-weight: 550; padding: 0.4rem 1rem; border-radius: 999px;
+    border: 1px solid var(--rule); background: transparent; color: var(--text); cursor: pointer;
+  }
+  .filter:hover { border-color: var(--accent); }
+  .filter[aria-pressed='true'] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .section-h { font-size: 1.15rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-soft); margin: 2.5rem 0 1rem; }
+  .card h3 { margin-top: 0; }
+  .case { padding: 2rem; }
+  .thumb { border-radius: 8px; border: 1px solid var(--rule); margin-bottom: 1.25rem; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+  .case h3 { font-size: 1.5rem; }
+  .more { font-weight: 600; color: var(--accent); }
+  .chip.neutral { background: var(--bg-soft); color: var(--text-soft); border: 1px solid var(--rule); }
+  [hidden] { display: none !important; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
