@@ -5,9 +5,9 @@ export const site = {
   title: 'Prathap Prakash · Sustainability, strategy and data',
   description:
     'MBA graduate in sustainable enterprise who turns scattered business and sustainability data into one clear picture, and builds his own tools to do it.',
-  headline: 'I make messy data make sense, for sustainability, strategy and operations.',
+  headline: 'Clarity from complexity, for sustainability, strategy and operations.',
   subline:
-    'MBA (Sustainable Enterprise, People Analytics), RMIT University. Engineer by training. I build my own tools to understand problems.',
+    'MBA in Sustainable Enterprise and People Analytics from RMIT University, and an electrical engineer by training. I pair business analysis with purpose-built tools to bring evidence to every decision.',
   location: 'Based in India · open to relocation',
   email: 'prathapp17@gmail.com',
   github: 'https://github.com/prathapP17',
@@ -26,18 +26,18 @@ export const nav = [
 
 export const proofTiles = [
   {
-    title: 'Sustainability benchmark app',
-    text: 'I designed and directed a tool that compares 117 global companies’ sustainability disclosures, where every value is traced to a page in the source report.',
+    title: 'Sustainability benchmark platform',
+    text: 'Conceived and directed a platform that benchmarks the sustainability disclosures of 117 global companies, with every figure traced to its source page.',
     href: '/projects/corporate-sustainability-intelligence/',
   },
   {
-    title: '80+ freelance engagements',
-    text: 'Analytics, dashboards and storefront work for Melbourne businesses, part-time during my MBA.',
+    title: '80+ client engagements',
+    text: 'Delivered analytics, dashboards and online storefront improvements for Melbourne businesses while completing my MBA.',
     href: '/experience/',
   },
   {
-    title: 'MBA, High Distinction in Sustainability Governance',
-    text: 'Plus Distinctions in Business Analytics and Sustainable Supply Chain Management.',
+    title: 'High Distinction in Sustainability Governance',
+    text: 'Earned during my MBA, alongside Distinctions in Business Analytics and Sustainable Supply Chain Management.',
     href: '/education/',
   },
 ];
