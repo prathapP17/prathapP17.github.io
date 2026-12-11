@@ -12,6 +12,7 @@ export const site = {
   email: 'prathapp17@gmail.com',
   github: 'https://github.com/prathapP17',
   resume: '/resume.pdf',
+  resumeShort: '/resume-1-page.pdf',
 };
 
 export const nav = [
