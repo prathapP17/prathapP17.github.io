@@ -26,7 +26,7 @@ export const nav = [
 export const proofTiles = [
   {
     title: 'Sustainability benchmark app',
-    text: 'I designed and directed a tool that compares 10 global companies’ sustainability disclosures, where every value is traced to a page in the source report.',
+    text: 'I designed and directed a tool that compares 117 global companies’ sustainability disclosures, where every value is traced to a page in the source report.',
     href: '/projects/corporate-sustainability-intelligence/',
   },
   {
